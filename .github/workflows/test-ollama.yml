@@ -111,7 +111,7 @@ jobs:
           NODE
 
       - name: Join Minecraft and ask Andy-4 to break one log
-        if: github.event_name == 'workflow_dispatch' && inputs.minecraft_test
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.minecraft_test)
         env:
           MINECRAFT_HOST: ${{ env.MINECRAFT_HOST }}
           MINECRAFT_PORT: ${{ env.MINECRAFT_PORT }}
