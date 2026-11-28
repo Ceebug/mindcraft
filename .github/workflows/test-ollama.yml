@@ -121,6 +121,7 @@ jobs:
             host: process.env.MINECRAFT_HOST,
             port: Number(process.env.MINECRAFT_PORT),
             auth: "offline",
+            minecraft_version: "1.21.8",
             auto_open_ui: false,
             spawn_timeout: 90,
             init_message: "Find the nearest tree log that you can safely reach. Inspect nearby blocks if needed, then break exactly ONE log block. Do not break any other block. After attempting it, briefly report what happened."
