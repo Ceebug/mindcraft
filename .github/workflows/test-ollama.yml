@@ -1,3 +1,4 @@
+# Smoke-test the local Andy-4 Ollama setup used by Mindcraft.
 name: 'Test: Ollama Model Startup'
 
 on:
