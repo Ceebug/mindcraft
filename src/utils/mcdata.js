@@ -8,7 +8,7 @@ import { plugin as collectblock } from 'mineflayer-collectblock';
 import { plugin as autoEat } from 'mineflayer-auto-eat';
 import plugin from 'mineflayer-armor-manager';
 const armorManager = plugin;
-let mc_version = settings.minecraft_version;
+let mc_version = null;
 let mcdata = null;
 let Item = null;
 
@@ -53,6 +53,9 @@ export const WOOL_COLORS = [
 
 
 export function initBot(username) {
+    // Settings arrive from the MindServer after this module is imported.
+    // Read the configured version here rather than caching it at import time.
+    mc_version = settings.minecraft_version;
     const options = {
         username: username,
         host: settings.host,
