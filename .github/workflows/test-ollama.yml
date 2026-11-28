@@ -16,6 +16,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'main.js'
+      - 'src/utils/mcdata.js'
       - 'andy.json'
       - 'profiles/andy-4.json'
   pull_request:
@@ -24,6 +25,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'main.js'
+      - 'src/utils/mcdata.js'
       - 'andy.json'
       - 'profiles/andy-4.json'
 
