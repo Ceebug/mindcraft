@@ -11,14 +11,6 @@ on:
         default: true
   push:
     branches: [develop, test/ollama-model-startup]
-    paths:
-      - '.github/workflows/test-ollama.yml'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'main.js'
-      - 'src/utils/mcdata.js'
-      - 'andy.json'
-      - 'profiles/andy-4.json'
   pull_request:
     paths:
       - '.github/workflows/test-ollama.yml'
