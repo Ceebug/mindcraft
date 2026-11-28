@@ -95,7 +95,7 @@ jobs:
         run: ollama list
 
       - name: Resolve the Aternos Minecraft server address
-        if: github.event_name == 'workflow_dispatch' && inputs.minecraft_test
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.minecraft_test)
         run: |
           node --input-type=module <<'NODE'
           import { resolveSrv } from 'node:dns/promises';
