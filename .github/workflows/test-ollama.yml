@@ -1,0 +1,88 @@
+name: Test: Ollama Model Startup
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [develop, test/ollama-model-startup]
+    paths:
+      - '.github/workflows/test-ollama.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'main.js'
+      - 'andy.json'
+      - 'profiles/andy-4.json'
+  pull_request:
+    paths:
+      - '.github/workflows/test-ollama.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'main.js'
+      - 'andy.json'
+      - 'profiles/andy-4.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ollama-startup-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ollama-startup:
+    name: Start Andy-4 with Ollama
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install Mindcraft dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Check Mindcraft JavaScript
+        run: |
+          node --check main.js
+          node --check settings.js
+          node -e "JSON.parse(require('fs').readFileSync('profiles/andy-4.json', 'utf8')); console.log('Andy-4 profile JSON is valid')"
+
+      - name: Install Ollama
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+
+      - name: Start Ollama server
+        run: |
+          ollama serve > "${RUNNER_TEMP}/ollama.log" 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl --silent --fail http://127.0.0.1:11434/api/tags >/dev/null; then
+              echo "Ollama server is ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          cat "${RUNNER_TEMP}/ollama.log"
+          echo "Ollama did not start in time"
+          exit 1
+
+      - name: Download Andy-4 Micro and embedding model
+        run: |
+          ollama pull sweaterdog/andy-4:micro-q8_0
+          ollama pull embeddinggemma
+
+      - name: Run an inference test
+        run: |
+          response="$(ollama run sweaterdog/andy-4:micro-q8_0 'Reply with exactly: MINDCRAFT MODEL READY')"
+          echo "$response"
+          if ! grep -q "MINDCRAFT MODEL READY" <<< "$response"; then
+            echo "The model did not return the expected test response"
+            exit 1
+          fi
+
+      - name: Confirm Ollama models are available
+        run: ollama list
